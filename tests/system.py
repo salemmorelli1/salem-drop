@@ -19,7 +19,7 @@ EXE = ROOT / "target/release" / ("salem-drop.exe" if os.name == "nt" else "salem
 def run(home, *args, fail=False):
     proc = subprocess.run(
         [EXE, "--home", home, *args],
-        text=True, encoding="utf-8", capture_output=True, timeout=120,
+        text=True, encoding="utf-8", capture_output=True, timeout=300,
     )
     if bool(proc.returncode) != fail:
         raise AssertionError(f"Unexpected exit {proc.returncode}. {proc.stderr}")
@@ -169,14 +169,14 @@ class Transfers(unittest.TestCase):
             f.seek(1024**3 - 5)
             f.write(b"final")
         expected = digest(video)
-        with serve(self.pc) as (_, ticket, _):
+        with serve(self.pc, seconds=420) as (_, ticket, _):
             r = json.loads(run(self.peer, "peer", ticket, "send", video))
             self.assertEqual((r["sha256"],r["bytes"]), (expected, 1024**3))
             run(self.pc,"accept",r["id"])
             received = self.pc / "Received" / video.name
             self.assertEqual(digest(received), expected)
             received.unlink()
-        with serve(self.pc,video) as (_, ticket, _):
+        with serve(self.pc, video, seconds=420) as (_, ticket, _):
             offer = json.loads(run(self.peer, "peer", ticket, "list"))
             run(self.peer, "peer", ticket, "pull", offer["id"])
             self.assertEqual(digest(self.peer / "Received" / video.name),expected)

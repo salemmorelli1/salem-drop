@@ -16,14 +16,15 @@ The two transports are independent. An iPhone running Files uses the first row. 
 
 1. Sign in to GitHub. Open the latest successful [Transfer checks run](https://github.com/salemmorelli1/salem-drop/actions/workflows/ci.yml) on `main`.
 2. Under **Artifacts**, download **SalemDrop-Windows-x64**. Extract the ZIP to a new folder. This is an unsigned development build. Review the source or build it yourself if Windows blocks execution. Keep Windows security protections enabled.
-3. Open Git Bash in that folder. Run the two commands below. The second command exits automatically.
+3. Open Git Bash in that folder. The command below checks the binary, runs a local transfer test if the checksum matches and exits automatically.
 
 ```bash
-sha256sum -c SHA256SUMS.txt
-./salem-drop.exe self-test
+sha256sum -c SHA256SUMS.txt && ./salem-drop.exe self-test
 ```
 
 Expect three PASS lines. This exercises the binary on your computer without changing network settings or accessing personal files. The checksum checks extraction against the packaged digest. Use GitHub's artifact digest for archive verification.
+
+For the first iPhone transfer, open [docs/iphone.md](docs/iphone.md) in the extracted folder. It explains how to prepare the exchange, connect through Files, test a copy and disconnect.
 
 ### Build from source
 
@@ -66,7 +67,7 @@ cargo build --locked --release
 python tests/system.py
 ```
 
-The Python 3.10+ suite uses the standard library to check the release binary and TLS interoperability. Set `SALEM_LARGE=1` for a separate 1 GiB synthetic payload in each direction. Allow at least 4 GiB of temporary disk space. Lab tests cannot measure your wireless throughput. See [device validation](docs/iphone.md#device-checklist) before relying on the program for original photos.
+The Python 3.10+ suite uses the standard library to check the release binary and TLS interoperability. Windows and Linux CI set `SALEM_LARGE=1` to transfer a synthetic 1 GiB file in each direction over loopback. To repeat that test locally, run `SALEM_LARGE=1 python tests/system.py` in Bash with at least 4 GiB of free temporary space. Lab tests cannot measure your wireless throughput. See [device validation](docs/iphone.md#device-checklist) before relying on the program for original photos.
 
 ## Project layout
 

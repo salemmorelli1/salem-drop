@@ -2,7 +2,7 @@ name: Transfer checks
 on:
   push:
     branches: [main]
-    paths: ['Cargo.*', 'src/**', 'tests/**', 'scripts/**', 'docs/**', 'README.md']
+    paths: ['Cargo.*', 'src/**', 'tests/**', 'scripts/**', 'docs/**', 'README.md', '.github/workflows/ci.yml']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -30,6 +30,8 @@ jobs:
       - run: cargo test --locked --all-targets
       - run: cargo build --release --locked
       - name: Exercise the release binary over HTTPS and the file exchange
+        env:
+          SALEM_LARGE: '1'
         run: python tests/system.py
       - name: Run the Windows launcher
         if: runner.os == 'Windows'
@@ -38,14 +40,20 @@ jobs:
       - name: Package tested CLI and instructions
         shell: bash
         run: |
-          mkdir -p dist
+          mkdir -p dist/docs
           if [[ "${{ runner.os }}" == Windows ]]; then
-            cp target/release/salem-drop.exe dist/
+            binary=salem-drop.exe
           else
-            cp target/release/salem-drop dist/
+            binary=salem-drop
           fi
-          cp README.md docs/*.md dist/
-          (cd dist && sha256sum salem-drop* > SHA256SUMS.txt)
+          cp "target/release/$binary" README.md dist/
+          cp docs/*.md dist/docs/
+          cd dist
+          test -s docs/iphone.md
+          test -s docs/protocol.md
+          sha256sum "$binary" > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          "./$binary" self-test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: SalemDrop-${{ runner.os }}-x64
