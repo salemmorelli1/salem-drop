@@ -1,0 +1,13 @@
+/target/
+*.ticket
+*.key
+*.pem
+*.pfx
+*.part
+*.local
+.env
+/.salem-drop/
+/exchange/
+/test-output/
+.DS_Store
+Thumbs.db
